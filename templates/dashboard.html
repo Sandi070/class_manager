@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Dashboard {{ role.title() }}</h1>
+
+{% if pengingat %}
+    <div class="alert alert-warning">
+        <h5>Pengingat Jadwal Hari Ini:</h5>
+        <ul class="mb-0">
+            {% for item in pengingat %}
+                <li>{{ item }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endif %}
+
+<h3>Daftar Kelas</h3>
+{% if role == 'guru' %}
+    <a href="{{ url_for('tambah_kelas') }}" class="btn btn-success mb-3">+ Tambah Kelas</a>
+{% endif %}
+<div class="row">
+    {% for kelas in kelas_list %}
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">{{ kelas.nama }}</h5>
+                <p class="card-text">{{ kelas.deskripsi }}</p>
+                <small class="text-muted">Dibuat: {{ kelas.tanggal_dibuat.strftime('%d %B %Y') }}</small>
+                {% if role == 'guru' %}
+                    <div class="mt-2">
+                        <a href="{{ url_for('edit_kelas', kelas_id=kelas.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                        <a href="{{ url_for('hapus_kelas', kelas_id=kelas.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Yakin hapus?')">Hapus</a>
+                        <a href="{{ url_for('tambah_tugas', kelas_id=kelas.id) }}" class="btn btn-sm btn-info">Tambah Tugas</a>
+                        <a href="{{ url_for('tambah_jadwal', kelas_id=kelas.id) }}" class="btn btn-sm btn-secondary">Tambah Jadwal</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<h3 class="mt-5">Daftar Tugas</h3>
+<div class="row">
+    {% for tugas in tugas_list %}
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5>{{ tugas.judul }}</h5>
+                <p>{{ tugas.deskripsi }}</p>
+                <small>Deadline: {{ tugas.deadline.strftime('%d %B %Y') }} | Kelas: {{ tugas.kelas.nama }}</small>
+                {% if tugas.file_path %}
+                    <a href="{{ url_for('download', filename=tugas.file_path) }}" class="btn btn-sm btn-primary mt-2">Download File</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
